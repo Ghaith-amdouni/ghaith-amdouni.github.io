@@ -222,7 +222,7 @@ for (const challenge of challenges) await buildChallengeWriteup(challenge);
 const postUrl = post => post.slug === 'taskmanager' ? '/projects/#taskpilot-devops' : post.slug === 'network-simulations' ? '/projects/#omnetpp-mesh-5g' : '/#about';
 const challengeRow = c => `<a class="row" href="${c.url.replace(/index\.html$/, '')}"><span class="row-date">${esc(c.date)}</span><span class="row-event">${esc(shortEvent(c.collection))}</span><span class="cat">${esc(c.category.toLowerCase())}</span><span class="row-title">${esc(c.title)}</span>${meter(c.difficulty)}</a>`;
 const latest = [...challenges].sort((a, b) => b.date.localeCompare(a.date) || collectionOrder.indexOf(a.collection) - collectionOrder.indexOf(b.collection)).slice(0, 6);
-const awards = [ ['01','SecuriNets ISI','National finals'], ['01','SecuriNets ISI','Qualifications'], ['01','Friendly CTF ENIT','Competition'], ['04','SecuriNets International','Qualifications · Africa'], ['07','SecuriNets International','International finals'], ['08','Claw The Flag','Top 8 finish'] ];
+const awards = [ ['01','SecuriNets ISI','National finals'], ['01','SecuriNets ISI','Qualifications'], ['01','Friendly CTF ENIT','Competition'], ['03','SecuriNets International Quals 2026','MENA ranking'], ['04','SecuriNets International','Qualifications · Africa'], ['07','SecuriNets International','International finals'], ['08','Claw The Flag','Top 8 finish'], ['12','SecuriNets International Quals 2026','International ranking'] ];
 const experience = [
   ['now', 'Cybersecurity Consultant', 'Vamisec GmbH', 'Cybersecurity consulting at Vamisec GmbH.'],
   ['ongoing', 'Technical Team Instructor', 'SecuriNets', 'Teach technical workshops and guide learners through practical cybersecurity and binary-exploitation material.'],

@@ -344,21 +344,38 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); padding: 1px 5px;
   .flag-output { padding-right: 60px !important; }
 }
 /* ── cursed-energy motion ───────────────────────────────── */
-/* Domain expansion: the next page opens as a circle from where you clicked. */
-@view-transition { navigation: auto; }
-.top { view-transition-name: site-header; }
-::view-transition-group(site-header) { animation-duration: 0s; }
-::view-transition-old(root) { animation: 280ms ease-in both domain-collapse; }
-::view-transition-new(root) { animation: 620ms cubic-bezier(.2, .75, .15, 1) both domain-expand; }
-@keyframes domain-collapse { to { opacity: 0; filter: blur(6px) brightness(.4) hue-rotate(-20deg); transform: scale(.985); } }
-@keyframes domain-expand {
-  from { clip-path: circle(0% at var(--vt-x, 50%) var(--vt-y, 50%)); filter: brightness(1.6) saturate(1.4); }
-  to   { clip-path: circle(150% at var(--vt-x, 50%) var(--vt-y, 50%)); filter: none; }
+/* Domain expansion. Leaving: .domain-out (built by site.js). Arriving: html.domain-in. */
+@property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.domain-out { position: fixed; inset: 0; z-index: 9999; pointer-events: all; overflow: hidden; }
+.domain-void, .domain-echo { position: absolute; left: var(--x); top: var(--y); width: var(--reach); height: var(--reach); margin: calc(var(--reach) / -2) 0 0 calc(var(--reach) / -2); border-radius: 50%; }
+.domain-void { background: radial-gradient(circle, #050508 0 62%, #0b0a1c 70%, #050508 76%); box-shadow: 0 0 0 2px rgba(170,150,255,.95), 0 0 60px 18px rgba(130,110,255,.55), inset 0 0 90px 10px rgba(91,140,255,.45); transform: scale(0); animation: void-burst 460ms cubic-bezier(.75, 0, .25, 1) forwards; }
+.domain-echo { border: 1px solid rgba(155,135,255,.7); transform: scale(0); animation: echo 520ms cubic-bezier(.3, .6, .2, 1) forwards; }
+.domain-echo + .domain-echo { border-color: rgba(91,140,255,.55); animation-delay: 70ms; }
+@keyframes void-burst { 0% { transform: scale(0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent, inset 0 0 0 0 transparent; } }
+@keyframes echo { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(.55); opacity: 0; } }
+.domain-word { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; pointer-events: none; }
+.domain-word b, html.domain-in::before { font: 800 clamp(48px, 9vw, 112px)/1 var(--serif); letter-spacing: .28em; padding-left: .28em; color: #efeaff; text-shadow: 0 0 28px rgba(130,110,255,.8), 0 0 2px #fff; }
+.domain-word b span { display: inline-block; opacity: 0; animation: glyph 260ms calc(170ms + var(--i) * 55ms) cubic-bezier(.2, .8, .2, 1) forwards; }
+.domain-word small, html.domain-in::after { font: 12px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: #8c88a3; }
+.domain-word small { opacity: 0; animation: glyph 260ms 320ms ease-out forwards; }
+@keyframes glyph { from { opacity: 0; filter: blur(10px); transform: scale(1.6); } to { opacity: 1; filter: none; transform: none; } }
+
+/* Arriving: the same void, kanji centred, then it tears open from the centre. */
+html.domain-in::before, html.domain-in::after { position: fixed; z-index: 9999; pointer-events: none; }
+html.domain-in::before { content: attr(data-domain); inset: 0; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 50%, transparent var(--hole), rgba(190,170,255,.95) calc(var(--hole) + 1px), rgba(110,90,240,.55) calc(var(--hole) + 14px), #0b0a1c calc(var(--hole) + 60px), #050508 calc(var(--hole) + 140px));
+  animation: domain-open 720ms 140ms cubic-bezier(.6, 0, .15, 1) both; }
+html.domain-in::after { content: attr(data-domain-en); left: 0; right: 0; top: calc(50% + clamp(38px, 6vw, 76px)); text-align: center; padding-left: .3em; animation: label-out 220ms 120ms ease-in both; }
+@keyframes domain-open {
+  0%   { --hole: 0px; letter-spacing: .28em; }
+  25%  { color: rgba(239,234,255,.85); }
+  55%  { color: transparent; text-shadow: none; }
+  100% { --hole: 160vmax; letter-spacing: .9em; color: transparent; text-shadow: none; }
 }
-.domain-ring { position: fixed; z-index: 70; left: var(--vt-x, 50%); top: var(--vt-y, 50%); width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
-  border: 2px solid rgba(155,135,255,.9); box-shadow: 0 0 30px rgba(130,110,255,.7), inset 0 0 30px rgba(91,140,255,.5);
-  animation: domain-ring 700ms cubic-bezier(.2, .75, .15, 1) forwards; }
-@keyframes domain-ring { from { transform: scale(.2); opacity: 1; } 70% { opacity: .6; } to { transform: scale(60); opacity: 0; border-width: .5px; } }
+@keyframes label-out { to { opacity: 0; transform: translateY(6px); } }
+/* Shockwave: content settles in as the domain opens. */
+html.domain-in body > main { animation: settle 760ms 180ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes settle { from { transform: scale(1.035); filter: blur(3px) brightness(1.5); } }
 
 /* Hero: name rises out of the void on first paint. */
 .js .hero-copy > * { animation: rise .7s cubic-bezier(.2, .75, .15, 1) both; }
@@ -392,7 +409,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); padding: 1px 5px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .domain-out, html.domain-in::before, html.domain-in::after { display: none !important; }
   .js .seal, .js .log li, .js .code-block-tools:has(.flag-output)::after { opacity: .92 !important; transform: none !important; }
   .js .sh .sh-rule, .js .writeup-head::after { transform: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

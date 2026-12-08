@@ -348,33 +348,56 @@ $$('[data-close-project]').forEach(button => button.addEventListener('click', ()
 $$('[data-copy-email]').forEach((button) => button.addEventListener('click', () => copyText(EMAIL, 'email copied')));
 $$('.share-post').forEach((button) => button.addEventListener('click', () => copyText(location.href, 'link copied')));
 
-/* ===== Cursed-energy motion ===================================================
-   Page changes use the browser's cross-document View Transitions: the next page
-   expands out of the point you clicked ("domain expansion"). Nothing delays
-   navigation, and browsers without support simply load the page normally. */
+/* ===== Domain expansion page transition ======================================
+   Leaving: a void bursts from the click point and the destination's name is
+   written in kanji. Arriving: the inline <head> script keeps the same void on
+   screen, and CSS tears it open from the centre. Works in every modern browser;
+   modifier clicks, downloads, external links and reduced motion skip it. */
 const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const domains = [
+  [/^\/blog\/?$/, '呪物録', 'cursed object registry'],
+  [/^\/projects\/?$/, '術式', 'cursed techniques'],
+  [/^\/challenge\//, '呪物', null],
+  [/^\/$/, '領域展開', 'domain expansion'],
+];
+const domainFor = (url, link) => {
+  const match = domains.find(([pattern]) => pattern.test(url.pathname)) || [null, '領域展開', 'domain expansion'];
+  const label = match[2] || link.querySelector('.row-title, strong')?.textContent || link.textContent;
+  return { kanji: match[1], label: label.trim().slice(0, 48) };
+};
+let leaving = false;
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[href]');
-  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!motionOK || leaving || !link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const target = new URL(link.href, location.href);
   if (target.origin !== location.origin || link.hasAttribute('download') || link.target === '_blank') return;
-  if (target.pathname === location.pathname) return;
-  try {
-    sessionStorage.setItem('r3t0x-vt', JSON.stringify({
-      x: Math.round(event.clientX / innerWidth * 100),
-      y: Math.round(event.clientY / innerHeight * 100),
-      t: Date.now()
-    }));
-  } catch { /* storage can be disabled */ }
+  if (target.pathname === location.pathname || /\.(pdf|xml|json|svg|png|webp)$/i.test(target.pathname)) return;
+  event.preventDefault();
+  leaving = true;
+  if (dialog?.open) dialog.close();
+  const { kanji, label } = domainFor(target, link);
+  const x = event.clientX || innerWidth / 2;
+  const y = event.clientY || innerHeight / 2;
+  const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 2 + 40;
+  const overlay = document.createElement('div');
+  overlay.className = 'domain-out';
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.style.cssText = `--x:${x}px;--y:${y}px;--reach:${reach}px`;
+  overlay.innerHTML = `<i class="domain-echo"></i><i class="domain-echo"></i><i class="domain-void"></i><div class="domain-word"><b lang="ja">${[...kanji].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('')}</b><small>${escapeHtml(label)}</small></div>`;
+  document.body.appendChild(overlay);
+  try { sessionStorage.setItem('r3t0x-domain', JSON.stringify({ k: kanji, en: label, t: Date.now() })); } catch { /* storage disabled */ }
+  setTimeout(() => location.assign(target.href), 520);
 });
-// A violet ring bursts from the expansion point on arrival.
-if (motionOK && document.documentElement.classList.contains('vt-arrive')) {
-  try { sessionStorage.removeItem('r3t0x-vt'); } catch { /* ignore */ }
-  const ring = document.createElement('div');
-  ring.className = 'domain-ring';
-  ring.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(ring);
-  ring.addEventListener('animationend', () => ring.remove());
+// Back/forward restores pages from cache: clear any overlay that was mid-flight.
+addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  leaving = false;
+  $$('.domain-out').forEach((el) => el.remove());
+  document.documentElement.classList.remove('domain-in');
+});
+if (document.documentElement.classList.contains('domain-in')) {
+  try { sessionStorage.removeItem('r3t0x-domain'); } catch { /* ignore */ }
+  setTimeout(() => document.documentElement.classList.remove('domain-in'), 1100);
 }
 
 // Seals are stamped, dividers are inked, as they scroll into view.

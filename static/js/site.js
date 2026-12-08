@@ -38,7 +38,7 @@ $$('.writeup-prose pre').forEach((pre) => {
   const code = $('code', pre) || pre;
   const source = code.textContent;
   const language = code.className.match(/language-([\w+-]+)/)?.[1];
-  const label = pre.classList.contains('flag-output') ? 'flag.txt' : language || 'code';
+  const label = pre.classList.contains('flag-output') ? 'flag' : language || 'code';
   const block = document.createElement('div');
   block.className = 'code-block-tools';
   const toolbar = document.createElement('div');
@@ -117,7 +117,7 @@ const renderSearch = (query = '') => {
       const sigil = kind === 'Challenge' ? item.category.toLowerCase() : kind === 'Project' ? 'project' : kind === 'PDF' ? 'pdf' : 'page';
       return `<a class="search-result" href="${escapeHtml(item.url)}"><span class="result-sigil">[${escapeHtml(sigil)}]</span><span class="result-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.collection ? `${item.collection} — ${item.description || ''}` : item.description || '')}</small></span></a>`;
     }).join('')
-    : '<div class="search-result"><span class="result-sigil hot">[404]</span><span class="result-copy"><strong>no match</strong><small>try pwn, rop, ret2libc, kubernetes, or a challenge name</small></span></div>';
+    : '<div class="search-result"><span class="result-sigil hot">[404]</span><span class="result-copy"><strong>no cursed energy detected</strong><small>try pwn, rop, ret2libc, kubernetes, or a challenge name</small></span></div>';
   $$('a[href$=".pdf"]', searchResults).forEach(link => link.setAttribute('download', ''));
 };
 const openSearch = async () => {
@@ -263,7 +263,7 @@ const filterArchive = ({ updateUrl = true } = {}) => {
   if (resultCount) resultCount.textContent = `${visible.length} ${visible.length === 1 ? 'challenge' : 'challenges'}`;
   if (resultHint) {
     const single = Boolean(query && visible.length === 1);
-    resultHint.textContent = single ? 'press enter to open this writeup.' : 'choose an event or grep its writeups.';
+    resultHint.textContent = single ? 'press enter to open this writeup.' : 'choose an event or search the registry.';
     resultHint.classList.toggle('is-match', single);
   }
   if (archiveEmpty) archiveEmpty.hidden = visible.length !== 0;

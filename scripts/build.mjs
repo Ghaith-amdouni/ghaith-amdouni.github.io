@@ -61,9 +61,9 @@ const arrow = '<span aria-hidden="true">↗</span>';
 const cv = '/static/docs/Ghaith-Amdouni-CV-English.pdf';
 const navLink = (href, label, key, active) => `<a href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
 function shell(title, description, body, {url='/', active='home', type='website'}={}) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0a0c"><title>${esc(title)} — r3t0x</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${site}${url}"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)} — r3t0x"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site}${url}"><meta property="og:image" content="${site}/static/img/social-card.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="r3t0x" href="/feed.xml"><link rel="preload" href="/static/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/static/css/site.css?v=${assetVersion}"><script src="/static/js/site.js?v=${assetVersion}" defer></script></head><body>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08080c"><title>${esc(title)} — r3t0x</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${site}${url}"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)} — r3t0x"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${site}${url}"><meta property="og:image" content="${site}/static/img/social-card.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="r3t0x" href="/feed.xml"><link rel="preload" href="/static/fonts/ShipporiMincho-ExtraBold-subset.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/static/css/site.css?v=${assetVersion}"><script src="/static/js/site.js?v=${assetVersion}" defer></script></head><body>
 <a class="skip" href="#main">Skip to content</a><div class="progress" aria-hidden="true"></div>
-<header class="top"><div class="wrap top-in"><a class="brand" href="/" aria-label="r3t0x home">r3t0x<span class="cursor" aria-hidden="true">_</span></a><nav aria-label="Main navigation">${navLink('/', 'home', 'home', active)}${navLink('/blog/', 'archive', 'blog', active)}${navLink('/projects/', 'projects', 'projects', active)}<a href="${cv}" download>cv</a></nav><button class="search-btn" type="button" data-open-search aria-label="Search the site">search <kbd>^K</kbd></button></div></header>
+<header class="top"><div class="wrap top-in"><a class="brand" href="/" aria-label="r3t0x home"><span class="brand-seal" lang="ja" aria-hidden="true">呪</span>r3t0x</a><nav aria-label="Main navigation">${navLink('/', 'home', 'home', active)}${navLink('/blog/', 'archive', 'blog', active)}${navLink('/projects/', 'projects', 'projects', active)}<a href="${cv}" download>cv</a></nav><button class="search-btn" type="button" data-open-search aria-label="Search the site">search <kbd>^K</kbd></button></div></header>
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap foot-in"><span>© ${new Date().getUTCFullYear()} Ghaith Amdouni <span class="dim">// r3t0x</span></span><nav aria-label="Elsewhere"><a href="https://github.com/Ghaith-amdouni">github</a><a href="https://www.linkedin.com/in/amdouni-ghaith">linkedin</a><a href="/feed.xml">rss</a><a href="#main">top ↑</a></nav></div></footer>
 <dialog id="search-dialog" class="search" aria-labelledby="search-title"><div class="search-head"><h2 id="search-title">search</h2><button type="button" data-close-dialog aria-label="Close search">esc</button></div><label class="prompt-input"><span aria-hidden="true">&gt;</span><span class="sr-only">Search challenges, projects and pages</span><input id="site-search" type="search" placeholder="challenge, technique, project…" autocomplete="off" spellcheck="false"></label><div class="search-scopes" role="group" aria-label="Search scope"><button type="button" data-search-scope="All" aria-pressed="true">all</button><button type="button" data-search-scope="Challenge" aria-pressed="false">challenges</button><button type="button" data-search-scope="Project" aria-pressed="false">projects</button><b id="search-count"></b></div><div id="search-results" aria-live="polite"></div><div class="search-keys"><span>↑↓ move</span><span>enter open</span><span>esc close</span></div></dialog>
@@ -172,9 +172,16 @@ function renderMarkdown(markdown) {
 
 const difficultyLabel = difficulty => difficulty <= 2 ? 'easy' : difficulty === 3 ? 'medium' : 'hard';
 
-const meter = d => `<span class="meter" aria-label="difficulty ${d} of 5">${'■'.repeat(d)}<i>${'■'.repeat(Math.max(0, 5 - d))}</i></span>`;
+// Difficulty is shown as a sorcerer grade: 1 → Grade 4 … 5 → Special Grade.
+const grades = [['四級', 'grade 4'], ['三級', 'grade 3'], ['二級', 'grade 2'], ['一級', 'grade 1'], ['特級', 'special grade']];
+const meter = d => {
+  const [kanji, label] = grades[Math.min(Math.max(Number(d) || 1, 1), 5) - 1];
+  return `<span class="grade${d >= 5 ? ' grade-special' : ''}"><span class="seal" lang="ja" aria-hidden="true">${kanji}</span><span class="grade-en">${label}</span></span>`;
+};
 const shortEvent = collection => collection.replace('Securinets ', '').replace(' CTF 2026', ' 2026');
-const sectionHead = (n, title, id, link = '') => `<div class="sh"><h2${id ? ` id="${id}-title"` : ''}><span class="sh-n">${n}</span>${title}</h2><span class="sh-rule" aria-hidden="true"></span>${link}</div>`;
+const numerals = { '01': '壱', '02': '弐', '03': '参', '04': '肆', '05': '伍', '06': '陸' };
+const sectionHead = (n, title, id, link = '') => `<div class="sh"><h2${id ? ` id="${id}-title"` : ''}><span class="sh-n" lang="ja" aria-hidden="true">${numerals[n] || n}</span>${title}</h2><span class="sh-rule" aria-hidden="true"></span>${link}</div>`;
+const eyebrow = (jp, en) => `<p class="eyebrow"><span lang="ja">${jp}</span>${en}</p>`;
 
 async function buildChallengeWriteup(challenge) {
   const url = challenge.url.replace(/index\.html$/, '');
@@ -196,7 +203,7 @@ async function buildChallengeWriteup(challenge) {
     <header class="writeup-head">
       <h1>${esc(challenge.title)}</h1>
       <p class="lede">${esc(challenge.description)}</p>
-      <dl class="facts"><div><dt>author</dt><dd>${esc(challenge.author)}</dd></div><div><dt>date</dt><dd>${esc(challenge.date)}</dd></div><div><dt>category</dt><dd>${esc(challenge.category)}</dd></div><div><dt>points</dt><dd>${points}</dd></div><div><dt>difficulty</dt><dd>${meter(challenge.difficulty)} ${difficultyLabel(challenge.difficulty)}</dd></div></dl>
+      <dl class="facts"><div><dt>author</dt><dd>${esc(challenge.author)}</dd></div><div><dt>date</dt><dd>${esc(challenge.date)}</dd></div><div><dt>category</dt><dd>${esc(challenge.category)}</dd></div><div><dt>points</dt><dd>${points}</dd></div><div><dt>grade</dt><dd>${meter(challenge.difficulty)}</dd></div></dl>
       <div class="tags">${tags}</div>
       <a class="jump" href="#solver">jump to solver ↓</a>
     </header>
@@ -213,7 +220,7 @@ async function buildChallengeWriteup(challenge) {
 for (const challenge of challenges) await buildChallengeWriteup(challenge);
 
 const postUrl = post => post.slug === 'taskmanager' ? '/projects/#taskpilot-devops' : post.slug === 'network-simulations' ? '/projects/#omnetpp-mesh-5g' : '/#about';
-const challengeRow = c => `<a class="row" href="${c.url.replace(/index\.html$/, '')}"><span class="row-date">${esc(c.date)}</span><span class="row-event">${esc(shortEvent(c.collection))}</span><span class="cat">${esc(c.category.toLowerCase())}</span><span class="row-title">${esc(c.title)}</span><span class="row-pts">${c.points ? esc(c.points) : '—'}</span></a>`;
+const challengeRow = c => `<a class="row" href="${c.url.replace(/index\.html$/, '')}"><span class="row-date">${esc(c.date)}</span><span class="row-event">${esc(shortEvent(c.collection))}</span><span class="cat">${esc(c.category.toLowerCase())}</span><span class="row-title">${esc(c.title)}</span>${meter(c.difficulty)}</a>`;
 const latest = [...challenges].sort((a, b) => b.date.localeCompare(a.date) || collectionOrder.indexOf(a.collection) - collectionOrder.indexOf(b.collection)).slice(0, 6);
 const awards = [ ['01','SecuriNets ISI','National finals'], ['01','SecuriNets ISI','Qualifications'], ['01','Friendly CTF ENIT','Competition'], ['04','SecuriNets International','Qualifications · Africa'], ['07','SecuriNets International','International finals'], ['08','Claw The Flag','Top 8 finish'] ];
 const experience = [
@@ -228,18 +235,17 @@ const projectRow = p => `<a class="row project-row" href="/projects/#${p.slug}">
 
 const home = `<section class="wrap hero" aria-labelledby="hero-title">
   <div class="hero-copy">
-    <p class="prompt"><span class="dim">r3t0x@arch</span> <span class="acc">~</span> $ whoami</p>
+    ${eyebrow('領域展開', 'domain expansion')}
     <h1 id="hero-title">Ghaith Amdouni</h1>
     <p class="hero-role">binary exploitation <span class="dim">/</span> systems <span class="dim">/</span> networks</p>
     <p class="hero-text">I pull things apart to understand how they work. SecuriNets Technical Team Instructor, CTF player and challenge author, studying Networks &amp; Telecommunications at INSAT in Tunis.</p>
     <div class="actions"><a class="btn btn-primary" href="/blog/">open the archive ${arrow}</a><a class="btn" href="${cv}" download>cv.pdf ↓</a></div>
     <p class="links"><a href="https://github.com/Ghaith-amdouni">github</a><a href="https://www.linkedin.com/in/amdouni-ghaith">linkedin</a><a href="mailto:ghaith.amdouni@insat.ucar.tn">email</a></p>
   </div>
-  <figure class="portrait"><img src="/static/img/ghaith.webp" alt="Ghaith Amdouni at a technology event" width="800" height="1200" fetchpriority="high"><figcaption>whoami.webp</figcaption></figure>
+  <figure class="portrait"><img src="/static/img/ghaith.webp" alt="Ghaith Amdouni at a technology event" width="800" height="1200" fetchpriority="high"><figcaption><span lang="ja">術師</span> r3t0x</figcaption></figure>
 </section>
 
 <section class="wrap section" aria-labelledby="latest-title">${sectionHead('01', 'latest writeups', 'latest', `<a class="sh-link" href="/blog/">all ${challenges.length} ${arrow}</a>`)}
-  <p class="cmd">$ ls -lt ~/archive | head -${latest.length}</p>
   <div class="rows">${latest.map(challengeRow).join('')}</div>
 </section>
 
@@ -289,7 +295,7 @@ const projectCase = (project, index) => `<details id="${project.slug}" class="ca
   <div class="prose case-body">${project.body}<div class="actions"><a class="btn btn-primary" href="${project.repo}">source on github ${arrow}</a><button class="btn" type="button" data-close-project>close ↑</button></div></div>
 </details>`;
 const projectsBody = `<div class="wrap page">
-  <header class="page-head"><p class="prompt">$ git log --author=r3t0x</p><h1>projects</h1><p class="lede">Security research, exploit development, infrastructure, networks and embedded systems, selected from my public GitHub work. <a href="https://github.com/Ghaith-amdouni?tab=repositories">all repositories ${arrow}</a></p></header>
+  <header class="page-head">${eyebrow('術式', 'cursed techniques')}<h1>projects</h1><p class="lede">Security research, exploit development, infrastructure, networks and embedded systems, selected from my public GitHub work. <a href="https://github.com/Ghaith-amdouni?tab=repositories">all repositories ${arrow}</a></p></header>
   <div class="cases">${projects.map(projectCase).join('')}</div>
 </div>`;
 await mkdir('projects',{recursive:true});
@@ -303,9 +309,9 @@ function challengeEntry(c, i) {
 }
 const difficultyFilters = [
   ['All','all',challenges.length],
-  ['entry','entry',challenges.filter(c=>c.difficulty<=2).length],
-  ['intermediate','intermediate',challenges.filter(c=>c.difficulty===3).length],
-  ['advanced','advanced',challenges.filter(c=>c.difficulty>=4).length]
+  ['entry','grade 4–3',challenges.filter(c=>c.difficulty<=2).length],
+  ['intermediate','grade 2',challenges.filter(c=>c.difficulty===3).length],
+  ['advanced','grade 1+',challenges.filter(c=>c.difficulty>=4).length]
 ];
 const collectionDescriptions = {
   'FST Bootcamp': 'Binary-exploitation training labs created for the FST Bootcamp.',
@@ -331,17 +337,17 @@ const eventTabs = [...collectionOrder, 'All'].map(collection => {
   return `<a href="/blog/?collection=${encodeURIComponent(collection)}" data-event="${esc(collection)}">${esc(label)}<span>${count}</span></a>`;
 }).join('');
 const archiveBody = `<div class="wrap page archive">
-  <header class="page-head"><p class="prompt">$ ls ~/archive</p><h1>challenge archive</h1><p class="lede">CTF writeups, complete solvers and original labs, organized by event, category and difficulty.</p></header>
+  <header class="page-head">${eyebrow('呪物録', 'cursed object registry')}<h1>challenge archive</h1><p class="lede">CTF writeups, complete solvers and original labs, organized by event, category and difficulty.</p></header>
   <nav class="event-tabs" aria-label="Choose CTF event">${eventTabs}</nav>
   <form class="toolbar" id="archive-form" role="search">
-    <label class="prompt-input"><span aria-hidden="true">&gt;</span><span class="sr-only">Search challenges</span><input type="search" id="archive-search" name="q" placeholder="grep challenges…" autocomplete="off" spellcheck="false"></label>
+    <label class="prompt-input"><span aria-hidden="true">&gt;</span><span class="sr-only">Search challenges</span><input type="search" id="archive-search" name="q" placeholder="search the registry…" autocomplete="off" spellcheck="false"></label>
     <div class="filters" role="group" aria-label="Filter difficulty">${difficultyFilters.map(([id,label,count],i)=>`<button type="button" data-level="${id}" aria-pressed="${i===0}">${label} <span>${count}</span></button>`).join('')}</div>
     <label class="select"><span class="sr-only">Category</span><select id="category-filter"><option value="All">all categories</option>${categoryOptions}</select></label>
-    <label class="select"><span class="sr-only">Sort</span><select id="archive-sort" name="sort"><option value="default">default order</option><option value="difficulty-asc">difficulty ↑</option><option value="difficulty-desc">difficulty ↓</option><option value="az">title a–z</option><option value="za">title z–a</option></select></label>
+    <label class="select"><span class="sr-only">Sort</span><select id="archive-sort" name="sort"><option value="default">default order</option><option value="difficulty-asc">grade 4 first</option><option value="difficulty-desc">special grade first</option><option value="az">title a–z</option><option value="za">title z–a</option></select></label>
   </form>
-  <p class="readout"><span id="result-hint">choose an event or grep its writeups.</span><b id="result-count" role="status">${challenges.length} challenges</b></p>
+  <p class="readout"><span id="result-hint">choose an event or search the registry.</span><b id="result-count" role="status">${challenges.length} challenges</b></p>
   <div id="archive-results">${challengeCollections}</div>
-  <div id="archive-empty" class="empty" hidden><p><span class="hot">grep:</span> no matches.</p><button class="btn" type="button" id="reset-filters">reset filters</button></div>
+  <div id="archive-empty" class="empty" hidden><p>No cursed energy detected.</p><button class="btn" type="button" id="reset-filters">reset filters</button></div>
 </div>`;
 await mkdir('blog',{recursive:true});
 await writeFile('blog/index.html', shell('The challenge archive', 'Explore Ghaith Amdouni’s CTF writeups, reference solvers, and original challenge collections.', archiveBody, {url:'/blog/', active:'blog'}));
@@ -351,7 +357,7 @@ for (const p of posts) {
   await mkdir(`blog/${p.slug}`, {recursive:true});
   await writeFile(`blog/${p.slug}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${site}${target}"><title>${esc(p.title)}</title></head><body><a href="${target}">Continue to ${esc(p.title)}</a></body></html>`);
 }
-await writeFile('404.html', shell('404 · Not found', 'This page does not exist. Return to the r3t0x archive.', `<section class="wrap page error"><p class="prompt">$ stat ./this-page</p><h1><span class="hot">404</span> not found</h1><p class="lede">stat: cannot stat './this-page': No such file or directory. It may have moved.</p><div class="actions"><a class="btn btn-primary" href="/">cd ~</a><a class="btn" href="/blog/">ls ~/archive</a></div></section>`, {url:'/404.html'}));
+await writeFile('404.html', shell('404 · Not found', 'This page does not exist. Return to the r3t0x archive.', `<section class="wrap page error">${eyebrow('未登録', 'unregistered')}<h1>404 · not found</h1><p class="lede">No cursed energy detected at this address. The page may have moved.</p><div class="actions"><a class="btn btn-primary" href="/">return home</a><a class="btn" href="/blog/">open the registry</a></div></section>`, {url:'/404.html'}));
 
 const pages=[{title:'Home',url:'/',category:'Page',description:'Ghaith Amdouni · r3t0x'},{title:'About Ghaith',url:'/#about',category:'Page',description:'Biography and interactive terminal'},{title:'Projects',url:'/projects/',category:'Page',description:'Security, systems, DevOps, networking, and embedded project notes'},{title:'SecuriNets · Experience',url:'/#experience',category:'Page',description:'Technical Team Instructor · experience and certifications'},{title:'English CV · Download',url:'/static/docs/Ghaith-Amdouni-CV-English.pdf',category:'PDF',description:'Ghaith Amdouni’s English résumé'},{title:'Challenge archive',url:'/blog/',category:'Page',description:'Browse CTF writeups, complete solvers, and original challenge collections'},...projects.map(project=>({title:project.title,url:`/projects/#${project.slug}`,category:'Project',description:project.description})),...posts.map(p=>({...p,body:undefined,url:postUrl(p)})),...challenges.map(({title,url,category,collection,description,difficulty})=>({title,url,category,collection,description,difficulty}))];
 await mkdir('static/data',{recursive:true}); await writeFile('static/data/search.json',JSON.stringify(pages));

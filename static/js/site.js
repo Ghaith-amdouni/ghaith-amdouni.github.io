@@ -158,6 +158,7 @@ addEventListener('keydown', (event) => {
     event.preventDefault();
     dialog?.open ? dialog.close() : openSearch();
   }
+  if (event.key === 'Escape' && dialog?.open) dialog.close();
 });
 
 // The small terminal on the home page doubles as navigation and an easter egg.

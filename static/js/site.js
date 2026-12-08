@@ -166,7 +166,7 @@ const terminalInput = $('#terminal-input');
 const terminalOutput = $('#terminal-output');
 const terminalCommands = {
   help: 'commands: <span class="red">whoami</span> · neofetch · ls · blog · projects · resume · github · contact · uname · pacman · clear',
-  whoami: 'Ghaith (r3t0x) — SecuriNets Technical Team Instructor, INSAT student, challenge author, CTF player.',
+  whoami: 'Ghaith (r3t0x) — Cybersecurity Consultant at Vamisec GmbH, SecuriNets Technical Team Instructor, INSAT student, challenge author, CTF player.',
   neofetch: '<span class="red">OS</span> Arch Linux x86_64<br><span class="red">Shell</span> zsh<br><span class="red">Focus</span> pwn / systems / networks<br><span class="red">Status</span> <span class="green">learning</span>',
   ls: '<a href="/blog/">archive/</a> &nbsp; <a href="/projects/">projects/</a> &nbsp; <a href="/static/docs/Ghaith-Amdouni-CV-English.pdf" download>resume.pdf</a> &nbsp; <span class="muted">flag.txt</span>',
   uname: 'Linux arch 6.x.x-arch1-1 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux',
@@ -347,3 +347,58 @@ $$('[data-close-project]').forEach(button => button.addEventListener('click', ()
 
 $$('[data-copy-email]').forEach((button) => button.addEventListener('click', () => copyText(EMAIL, 'email copied')));
 $$('.share-post').forEach((button) => button.addEventListener('click', () => copyText(location.href, 'link copied')));
+
+/* ===== Cursed-energy motion ===================================================
+   Page changes use the browser's cross-document View Transitions: the next page
+   expands out of the point you clicked ("domain expansion"). Nothing delays
+   navigation, and browsers without support simply load the page normally. */
+const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = new URL(link.href, location.href);
+  if (target.origin !== location.origin || link.hasAttribute('download') || link.target === '_blank') return;
+  if (target.pathname === location.pathname) return;
+  try {
+    sessionStorage.setItem('r3t0x-vt', JSON.stringify({
+      x: Math.round(event.clientX / innerWidth * 100),
+      y: Math.round(event.clientY / innerHeight * 100),
+      t: Date.now()
+    }));
+  } catch { /* storage can be disabled */ }
+});
+// A violet ring bursts from the expansion point on arrival.
+if (motionOK && document.documentElement.classList.contains('vt-arrive')) {
+  try { sessionStorage.removeItem('r3t0x-vt'); } catch { /* ignore */ }
+  const ring = document.createElement('div');
+  ring.className = 'domain-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(ring);
+  ring.addEventListener('animationend', () => ring.remove());
+}
+
+// Seals are stamped, dividers are inked, as they scroll into view.
+const inkTargets = $$('.seal, .sh, .writeup-head, .code-block-tools:has(.flag-output), .log li');
+if (motionOK && 'IntersectionObserver' in window) {
+  const inkObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('inked');
+      inkObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.1 });
+  inkTargets.forEach((el, i) => {
+    el.style.setProperty('--ink-delay', `${(i % 8) * 45}ms`);
+    inkObserver.observe(el);
+  });
+} else {
+  inkTargets.forEach((el) => el.classList.add('inked'));
+}
+
+// Black Flash: a split-second distortion when a primary action is pressed.
+$$('.btn-primary, .brand').forEach((el) => el.addEventListener('pointerdown', () => {
+  if (!motionOK) return;
+  el.classList.remove('black-flash');
+  void el.offsetWidth;
+  el.classList.add('black-flash');
+}));

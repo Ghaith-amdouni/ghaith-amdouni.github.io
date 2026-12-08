@@ -266,7 +266,7 @@ const home = `<section class="wrap hero" aria-labelledby="hero-title">
   </div>
 </section>
 
-<section class="wrap section" id="achievements" aria-labelledby="ctf-title">${sectionHead('03', 'ctf results', 'ctf')}
+<section class="wrap section" id="achievements" aria-labelledby="ctf-title">${sectionHead('03', 'achievements', 'ctf')}
   <table class="table"><thead><tr><th scope="col">rank</th><th scope="col">event</th><th scope="col">stage</th></tr></thead><tbody>${awards.map(([rank, name, detail]) => `<tr${rank === '01' ? ' class="first"' : ''}><td class="rank${/^\d+$/.test(rank) ? '' : ' rank-text'}">${/^\d+$/.test(rank) ? `#${rank}` : rank}</td><td>${name}</td><td class="dim">${detail}</td></tr>`).join('')}</tbody></table>
 </section>
 

@@ -159,7 +159,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); padding: 1px 5px;
 .certs ul { list-style: none; padding: 0; margin: 0 0 16px; }
 .certs li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
 .certs small { font: 12px var(--mono); color: var(--dim); white-space: nowrap; }
-.certs a { font: 13px var(--mono); }
+.certs > a { font: 13px var(--mono); }
 .contact { padding-bottom: 80px; }
 .contact-line { font: 800 26px/1.35 var(--serif); max-width: 30ch; }
 .visits img { opacity: .7; }

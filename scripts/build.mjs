@@ -230,7 +230,7 @@ const experience = [
   ['jun–aug 2024', 'Web Development Intern', 'Zedka Services', 'Contributed to the MSJVerre website across front end and back end, page optimization, content integration, and technical configuration.'],
   ['student', 'Networks & Telecommunications', 'INSAT · Tunis', 'National Institute of Applied Science and Technology, with interests spanning cybersecurity, networking, and software development.'],
 ];
-const certs = [['CCNA: Introduction to Networks','Cisco'],['CCNA: Switching, Routing & Wireless Essentials','Cisco'],['Google Cybersecurity','Coursera'],["CS50's Introduction to Computer Science",'Harvard'],['Certified Red Team Operations Management','']];
+const certs = [['Wiz Cloud Delivery Professional','Wiz','https://certified.training.wiz.io/0fdb705c-512f-4057-8daa-cea5dcc98963'],['CCNA: Introduction to Networks','Cisco'],['CCNA: Switching, Routing & Wireless Essentials','Cisco'],['Google Cybersecurity','Coursera'],["CS50's Introduction to Computer Science",'Harvard'],['Certified Red Team Operations Management','']];
 const homeProjects = projects.filter(project => project.featured);
 const projectRow = p => `<a class="row project-row" href="/projects/#${p.slug}"><span class="row-title">${esc(p.title)}</span><span class="row-kicker">${esc(p.kicker.toLowerCase())}</span><span class="row-desc">${esc(p.description)}</span></a>`;
 
@@ -277,7 +277,7 @@ const home = `<section class="wrap hero" aria-labelledby="hero-title">
 <section class="wrap section" id="experience" aria-labelledby="exp-title">${sectionHead('05', 'experience', 'exp')}
   <div class="split">
     <ol class="log">${experience.map(([when, role, org, text]) => `<li><span class="log-when">${when}</span><div><h3>${role}</h3><p class="dim">${org}</p><p>${text}</p></div></li>`).join('')}</ol>
-    <div class="certs"><h3>certifications</h3><ul>${certs.map(([name, issuer]) => `<li><span>${name}</span>${issuer ? `<small>${issuer}</small>` : ''}</li>`).join('')}</ul><a href="https://www.credly.com/users/ghaith-amdouni">credly profile ${arrow}</a></div>
+    <div class="certs"><h3>certifications</h3><ul>${certs.map(([name, issuer, url]) => `<li><span>${url ? `<a href="${url}">${name}</a>` : name}</span>${issuer ? `<small>${issuer}</small>` : ''}</li>`).join('')}</ul><a href="https://www.credly.com/users/ghaith-amdouni">credly profile ${arrow}</a></div>
   </div>
 </section>
 

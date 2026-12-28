@@ -145,6 +145,9 @@ kbd { font: 11px var(--mono); border: 1px solid var(--line-2); padding: 1px 5px;
 .rank { color: var(--acc-2); text-shadow: 0 0 10px rgba(91,140,255,.3); width: 72px; font: 800 17px var(--serif) !important; }
 .rank.rank-text { font: 700 11px var(--mono) !important; color: var(--acc); text-transform: uppercase; letter-spacing: .08em; }
 .first .rank { color: var(--seal); text-shadow: 0 0 12px rgba(224,48,63,.4); }
+.cves { margin-bottom: 28px; }
+.cves td { vertical-align: top; }
+.cve-id { white-space: nowrap; }
 
 .log { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-2); }
 .log li { display: grid; gap: 4px; padding: 0 0 26px 22px; position: relative; }
